@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Cloud Weather Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Weather Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.12/css/weather-icons.min.css">
+    <!-- Font Awesome for additional icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="wi wi-day-sunny"></i> Multi-Cloud Weather Tracker</h1>
+                <p class="subtitle">Powered by AWS & Azure</p>
+            </div>
+        </header>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="cityInput" placeholder="Enter city name..." />
+                <button id="searchBtn">
+                    <i class="fas fa-location-arrow"></i> Search
+                </button>
+            </div>
+            <button id="currentLocationBtn" class="location-btn">
+                <i class="fas fa-crosshairs"></i> Use Current Location
+            </button>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p>Fetching weather data...</p>
+        </div>
+
+        <!-- Error Message -->
+        <div id="error" class="error-message hidden">
+            <i class="fas fa-exclamation-circle"></i>
+            <p id="errorText"></p>
+        </div>
+
+        <!-- Weather Display -->
+        <div id="weatherDisplay" class="weather-display hidden">
+            <!-- Current Weather Card -->
+            <div class="current-weather">
+                <div class="location-info">
+                    <h2 id="cityName">
+                        <i class="fas fa-map-marker-alt"></i> 
+                        <span id="locationName"></span>
+                    </h2>
+                    <p id="currentDate"></p>
+                </div>
+
+                <div class="weather-main">
+                    <div class="weather-icon-container">
+                        <i id="weatherIcon" class="wi"></i>
+                    </div>
+                    <div class="temperature-section">
+                        <div class="temp-main">
+                            <span id="temperature"></span>
+                            <span class="temp-unit">°C</span>
+                        </div>
+                        <p id="weatherDescription"></p>
+                    </div>
+                </div>
+
+                <div class="weather-details">
+                    <div class="detail-item">
+                        <i class="wi wi-thermometer"></i>
+                        <span class="detail-label">Feels Like</span>
+                        <span id="feelsLike" class="detail-value"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="wi wi-humidity"></i>
+                        <span class="detail-label">Humidity</span>
+                        <span id="humidity" class="detail-value"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="wi wi-strong-wind"></i>
+                        <span class="detail-label">Wind Speed</span>
+                        <span id="windSpeed" class="detail-value"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="wi wi-barometer"></i>
+                        <span class="detail-label">Pressure</span>
+                        <span id="pressure" class="detail-value"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="wi wi-sunrise"></i>
+                        <span class="detail-label">Sunrise</span>
+                        <span id="sunrise" class="detail-value"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="wi wi-sunset"></i>
+                        <span class="detail-label">Sunset</span>
+                        <span id="sunset" class="detail-value"></span>
+                    </div>
+                </div>
+
+                <!-- Cloud Provider Badge -->
+                <div class="cloud-badge" id="cloudBadge">
+                    <i class="fas fa-cloud"></i>
+                    <span id="cloudProvider">Served from AWS</span>
+                </div>
+            </div>
+
+            <!-- 5-Day Forecast -->
+            <div class="forecast-section">
+                <h3><i class="fas fa-calendar-alt"></i> 5-Day Forecast</h3>
+                <div id="forecastCards" class="forecast-container">
+                    <!-- Forecast cards will be generated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>
+                <i class="fas fa-code"></i> Multi-Cloud Weather Tracker | 
+                <i class="fab fa-aws"></i> AWS & 
+                <i class="fab fa-microsoft"></i> Azure
+            </p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
