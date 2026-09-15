@@ -2,9 +2,11 @@
 
 **Project:** Multi-Cloud Weather Tracker with Disaster Recovery  
 **Completed:** January 18, 2026  
-**Status:** ✅ Fully Functional
+**Status:** ✅ Fully Functional (at time of completion) — ⚠️ Infrastructure since decommissioned
 
 This document provides visual evidence of the complete, working implementation of a multi-cloud disaster recovery architecture across AWS and Azure.
+
+> ⚠️ **This project is not currently deployed.** The AWS and Azure resources shown below were torn down after testing to avoid ongoing cloud costs, so `https://carloaws.live` is not live and there's nothing to demo right now. These screenshots are the record of the working deployment. 18 of the 20 screenshots below were recovered from the original session; 2 (marked ⏳ below) were never captured and would need the infrastructure redeployed to retake.
 
 ---
 
@@ -57,7 +59,7 @@ This document provides visual evidence of the complete, working implementation o
 
 #### S3 Bucket Configuration
 
-**Screenshot:** [S3 Bucket Policy](screenshots/05-s3-bucket-policy.png)
+**Screenshot:** ⏳ Not yet captured (`screenshots/05-s3-bucket-policy.png`) — S3 Console → bucket → Permissions → Bucket policy
 
 • Public read access enabled  
 • Static website hosting configured  
@@ -135,7 +137,7 @@ This document provides visual evidence of the complete, working implementation o
 
 #### Azure Storage Account
 
-**Screenshot:** [Azure Storage Account](screenshots/12-azure-storage-account.png)
+**Screenshot:** ⏳ Not yet captured (`screenshots/12-azure-storage-account.png`) — Azure Portal → Resource Groups → `rg-static-website` → `carlocstorage2026` overview
 
 • Name: carlocstorage2026  
 • Resource Group: rg-static-website  
@@ -411,4 +413,4 @@ This document provides visual evidence of the complete, working implementation o
 ---
 
 **Project Completed:** January 18, 2026  
-**Live Demo:** https://carloaws.live
+**Live Demo:** ~~https://carloaws.live~~ — offline (infrastructure decommissioned to avoid ongoing cloud costs)

@@ -1,8 +1,10 @@
 # Multi-Cloud Weather Tracker with Disaster Recovery ☁️
 
-![AWS](https://img.shields.io/badge/AWS-S3%20%7C%20CloudFront%20%7C%20Route53-orange?logo=amazon-aws) ![Azure](https://img.shields.io/badge/Azure-Blob%20Storage%20%7C%20Front%20Door-blue?logo=microsoft-azure) ![Terraform](https://img.shields.io/badge/IaC-Terraform-7B42BC?logo=terraform) ![Live](https://img.shields.io/badge/Live-carloaws.live-success)
+![AWS](https://img.shields.io/badge/AWS-S3%20%7C%20CloudFront%20%7C%20Route53-orange?logo=amazon-aws) ![Azure](https://img.shields.io/badge/Azure-Blob%20Storage%20%7C%20Front%20Door-blue?logo=microsoft-azure) ![Terraform](https://img.shields.io/badge/IaC-Terraform-7B42BC?logo=terraform) ![Status](https://img.shields.io/badge/Status-Offline%20(cost%20savings)-lightgrey)
 
 > Multi-cloud disaster recovery architecture for weather app with automated DNS failover between AWS and Azure, achieving 99.9% uptime at $1.28/month.
+
+> ⚠️ **Live demo currently offline.** The AWS and Azure resources described here were torn down after the initial build/test period to avoid ongoing hosting costs (S3, CloudFront, Route 53, Azure Storage, Front Door). Everything below — architecture, Terraform config, and screenshots — reflects the working deployment as it ran; the domain (`carloaws.live`) is not currently serving traffic. Redeploying with `terraform apply` would bring it back online, but that costs real money, so it's not running by default. See [Screenshots](#-screenshots) below for proof of the working implementation.
 
 ## 🎯 Overview
 
@@ -119,26 +121,21 @@ az storage account create --name carlocstorage2026
 
 #### 3. Azure Front Door
 - **Custom Domain**: `www.carloaws.live`
-## 💻 Code
-#### Step 2: Initialize Terraform
-```powershell
-terraform init
-```
-**Output**: Provider plugins installed, backend initialized
+- **Purpose**: Secondary CDN fronting the Azure failover endpoint
 
-#### Step 3: Configure Variables
-Create `terraform.tfvars`:
-```hcl
-aws_region = "us-west-2"
+## 📁 Project Structure
+
+```
+multi-cloud-weather-tracker/
 ├── website/
 │   ├── index.html              # Weather app frontend
 │   ├── script.js               # API calls & logic
-│   └── styles.css              # Responsive design
+│   ├── styles.css              # Responsive design
+│   └── assets/                 # Images and diagrams
 ├── main.tf                     # Terraform AWS/Azure resources
 ├── variables.tf                # Configuration variables
-├── terraform.tfstate           # Infrastructure state
-├── cloudfront-config.json      # CDN configuration
-├── dns-change.json             # Route 53 records
+├── screenshots/                # Proof-of-implementation screenshots
+├── docs/                       # README screenshot assets
 └── README.md                   # Documentation
 ```
 
@@ -149,17 +146,61 @@ aws_region = "us-west-2"
 • Terraform 1.14+ installed  
 • AWS CLI configured  
 • Azure CLI configured  
-• Domain name (Namecheap, GoDaddy, etc.)Get Route 53 nameservers from hosted zone:
-   ```
-   ns-1235.awsdns-26.org
-   ns-1769.awsdns-29.co.uk
-   ns-21.awsdns-02.com
-   ns-560.awsdns-06.net
-   ```
-2. Update nameservers in domain registrar (Namecheap)
-3. Wait 24-48 hours for DNS propagation (typically faster)
+• Domain name (Namecheap, GoDaddy, etc.)
 
-#### Step 8: Deploy Azure Resources
+## 🚀 Setup & Deployment
+
+> Note: following these steps end-to-end will create billable AWS/Azure resources.
+
+#### Step 1: Clone the Repository
+```bash
+git clone https://github.com/carloc3005/multi-cloud-weather-tracker.git
+cd multi-cloud-weather-tracker
+```
+
+#### Step 2: Initialize Terraform
+```powershell
+terraform init
+```
+**Output**: Provider plugins installed, backend initialized
+
+#### Step 3: Configure Variables
+Create `terraform.tfvars` (never commit this file — it's already in `.gitignore`):
+```hcl
+aws_access_key         = "your-aws-access-key"
+aws_secret_key         = "your-aws-secret-key"
+azure_client_id        = "your-azure-client-id"
+azure_client_secret    = "your-azure-client-secret"
+azure_subscription_id  = "your-azure-subscription-id"
+azure_tenant_id        = "your-azure-tenant-id"
+```
+
+#### Step 4: Deploy AWS + Azure Resources
+```powershell
+terraform apply
+```
+This provisions the S3 buckets, ACM certificates, Route 53 hosted zone and health checks, Azure resource group, and Azure Storage account — and uploads the website files to both clouds.
+
+#### Step 5: Create the CloudFront Distribution
+In the AWS Console, create a CloudFront distribution pointing at the `website_root` S3 bucket, using the ACM certificate issued in `us-east-1` and the custom domain `carloaws.live`.
+
+#### Step 6: Configure Azure Front Door
+In the Azure Portal, create a Front Door profile pointing at the Azure Storage static website endpoint, add the custom domain `www.carloaws.live`, and enable the AFD-managed certificate.
+
+#### Step 7: Point Your Domain at Route 53
+Get the Route 53 nameservers from the Terraform output:
+```
+ns-1235.awsdns-26.org
+ns-1769.awsdns-29.co.uk
+ns-21.awsdns-02.com
+ns-560.awsdns-06.net
+```
+1. Update the nameservers at your domain registrar (e.g., Namecheap)
+2. Wait for DNS propagation (usually a few hours, up to 24-48h)
+
+#### Step 8: Deploy Azure Resources (manual alternative)
+
+Terraform already creates these in Step 4 — these `az` CLI commands are the equivalent manual steps if you'd rather provision Azure by hand.
 
 **Create Resource Group**:
 ```powershell
@@ -240,7 +281,13 @@ This project implements **DNS-based failover** using AWS Route 53:
 
 #### Primary Configuration (AWS)
 - **Endpoint**: CloudFront distribution (`d3shogre0h086l.cloudfront.net`)
-- **Health Check**: HTTP/HTTPS endpoint monitoring
+- **Health Check**: HTTPS endpoint monitoring, 30s interval, 3-failure threshold
+
+#### Secondary Configuration (Azure)
+- **Endpoint**: Azure Front Door (`carlocdn-endpoint-hzdnheh8b8l8euha.z03.azurefd.net`)
+- **Health Check**: HTTPS endpoint monitoring, 30s interval, 3-failure threshold
+- **Trigger**: Route 53 fails over automatically once the primary health check fails 3 consecutive times
+
 ## 🎓 Key Takeaways
 
 ### Performance & Reliability
@@ -265,8 +312,9 @@ This project implements **DNS-based failover** using AWS Route 53:
 
 ## 🔒 Security & Best Practices
 
-✅ SSL/TLS encryption (ACM & AFD managed certificates) • ✅ IAM least privilege • ✅ No hardcoded credentials • ✅ Health monitoring • ✅ Disaster recovery testeddation
-6. **Disaster Recovery**: Implementing active-passive failover strategy
+✅ SSL/TLS encryption (ACM & AFD managed certificates) • ✅ IAM least privilege • ✅ No hardcoded credentials • ✅ Health monitoring • ✅ Disaster recovery tested
+
+## 🧗 Challenges & Best Practices
 
 ### Challenges Overcome
 - 🔧 **DNS Propagation**: Waited 24-48 hours for full global propagation
@@ -285,6 +333,8 @@ This project implements **DNS-based failover** using AWS Route 53:
 ---
 
 ## 📸 Screenshots
+
+> Full walkthrough with 20 screenshots (Terraform, S3, CloudFront, ACM, Route 53, Azure, DNS propagation, and the live app) is in [SCREENSHOTS.md](SCREENSHOTS.md). 18 of 20 are captured — 2 (S3 bucket policy, Azure Storage Account portal view) are noted there as not yet taken.
 
 ### Architecture Flow
 ![Architecture Diagram](docs/architecture-diagram.png)
@@ -320,10 +370,12 @@ This project implements **DNS-based failover** using AWS Route 53:
 
 ## 🌐 Live Demo
 
-**Primary URL**: [https://carloaws.live](https://carloaws.live)  
-**Secondary URL**: [https://www.carloaws.live](https://www.carloaws.live)
+> ⚠️ **Offline.** `carloaws.live` and `www.carloaws.live` are not currently deployed — the underlying AWS/Azure resources were decommissioned to stop billing after the initial build and test. The URLs below reflect what was live during that period; see the [Screenshots](#-screenshots) section for evidence, or follow [Setup & Deployment](#-setup--deployment) to redeploy it yourself (note: that costs money).
 
-### Test the Application
+**Primary URL**: ~~https://carloaws.live~~ (offline)  
+**Secondary URL**: ~~https://www.carloaws.live~~ (offline)
+
+### How the Application Worked
 
 1. **Search by City**:
    - Enter any city name (e.g., "London", "New York", "Tokyo")
